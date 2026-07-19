@@ -8,101 +8,126 @@
 <body>
 <style>
   :root{
-    --bg:#050e1a; --panel:#0a1f38; --ink:#bfe6ff; --glow:#5fd4ff;
-    --dim:#4b7aa6; --line:rgba(120,200,255,.35);
+    --bg0:#04120f; --bg1:#07201a; --panel:#06231d;
+    --ink:#a9f5e6; --ink2:#6fe0cd; --glow:#3fe6cf;
+    --dim:#3d8a7c; --line:rgba(90,220,200,.32);
   }
   *{margin:0;padding:0;box-sizing:border-box}
   html,body{height:100%}
   body{
-    background:var(--bg); color:var(--ink); overflow:hidden;
+    background:#020a08; color:var(--ink); overflow:hidden;
     font-family:"Courier New",ui-monospace,Menlo,monospace;
     -webkit-user-select:none; user-select:none; cursor:crosshair;
   }
+  /* dış çerçeve — dizideki ekran kenarlığı */
+  #frame{position:fixed; inset:10px; z-index:4; pointer-events:none;
+    border:1px solid var(--line); box-shadow:0 0 26px rgba(63,230,207,.10) inset;}
+  #frame::before{content:""; position:absolute; inset:5px; border:1px solid rgba(90,220,200,.14)}
+
   #hdr{
-    position:fixed; top:0; left:0; right:0; height:56px; z-index:5;
-    display:flex; align-items:center; gap:18px; padding:0 18px;
-    background:linear-gradient(#0a1f38,#071627);
+    position:fixed; top:10px; left:10px; right:10px; height:62px; z-index:6;
+    display:flex; align-items:center; padding:0 22px; gap:16px;
     border-bottom:1px solid var(--line);
   }
-  .logo{
-    border:2px solid var(--ink); border-radius:50%;
-    padding:3px 16px; font-weight:bold; letter-spacing:4px;
-    text-shadow:0 0 10px var(--glow); font-size:15px;
+  /* sol: yüzde + ilerleme çubuğu */
+  #left{display:flex; align-items:center; gap:12px; min-width:230px}
+  #pct{font-size:30px; letter-spacing:1px; text-shadow:0 0 12px var(--glow); font-variant-numeric:tabular-nums}
+  #barWrap{width:120px; height:9px; border:1px solid var(--ink2); padding:1.5px}
+  #bar{height:100%; width:0%; background:var(--ink2); box-shadow:0 0 8px var(--glow); transition:width .5s}
+  /* orta: dosya adı hapı */
+  #fileWrap{flex:1; display:flex; justify-content:center}
+  #file{
+    font-size:19px; letter-spacing:5px; text-transform:uppercase;
+    padding:7px 30px; border:1px solid var(--ink2); border-radius:22px;
+    text-shadow:0 0 10px var(--glow); box-shadow:0 0 14px rgba(63,230,207,.15) inset;
   }
-  #file{font-size:20px; letter-spacing:3px; text-shadow:0 0 8px var(--glow)}
-  #hint{font-size:11px; color:var(--dim); letter-spacing:1px}
-  #right{margin-left:auto; display:flex; align-items:center; gap:12px}
-  #barWrap{width:180px; height:12px; border:1px solid var(--ink); padding:2px}
-  #bar{height:100%; width:0%; background:var(--ink); box-shadow:0 0 8px var(--glow); transition:width .5s}
-  #pct{font-size:20px; min-width:64px; text-align:right; text-shadow:0 0 8px var(--glow)}
-  #cv{position:fixed; left:0; right:0; top:56px; bottom:0}
+  /* sağ: Lumon amblemi */
+  #logo{
+    min-width:230px; display:flex; align-items:center; justify-content:flex-end; gap:10px;
+    letter-spacing:5px; font-size:15px; text-shadow:0 0 10px var(--glow);
+  }
+  #logo svg{filter:drop-shadow(0 0 6px var(--glow))}
+  #hint{position:fixed; bottom:16px; left:24px; z-index:6; font-size:10px;
+    color:var(--dim); letter-spacing:1.5px}
+
+  #cv{position:fixed; left:0; right:0; top:72px; bottom:0}
+
   .ovl{
-    position:fixed; inset:0; z-index:10; display:flex; flex-direction:column;
+    position:fixed; inset:0; z-index:12; display:flex; flex-direction:column;
     align-items:center; justify-content:center; text-align:center;
-    background:rgba(4,10,18,.94); padding:24px;
+    background:rgba(2,10,8,.95); padding:24px;
   }
   .ovl[hidden]{display:none}
   #bootTxt{
     text-align:left; font-size:14px; line-height:1.75; letter-spacing:1px;
-    white-space:pre-wrap; max-width:640px; text-shadow:0 0 6px var(--glow);
+    white-space:pre-wrap; max-width:660px; text-shadow:0 0 6px var(--glow);
   }
-  .prompt{margin-top:28px; font-size:16px; letter-spacing:2px; animation:blink 1.1s steps(2) infinite}
-  @keyframes blink{50%{opacity:.15}}
-  .big{font-size:88px; letter-spacing:6px; text-shadow:0 0 24px var(--glow); margin:10px 0}
-  .sub{font-size:16px; letter-spacing:2px; line-height:2; color:var(--ink)}
+  .prompt{margin-top:30px; font-size:16px; letter-spacing:3px; animation:blink 1.1s steps(2) infinite}
+  @keyframes blink{50%{opacity:.12}}
+  .big{font-size:92px; letter-spacing:6px; text-shadow:0 0 26px var(--glow); margin:8px 0}
+  .sub{font-size:16px; letter-spacing:2px; line-height:2}
   .btnRow{margin-top:34px; display:flex; gap:18px; flex-wrap:wrap; justify-content:center}
   button{
     font:inherit; font-size:14px; letter-spacing:2px; color:var(--ink);
-    background:transparent; border:1px solid var(--ink); padding:12px 22px;
-    cursor:pointer; text-shadow:0 0 8px var(--glow);
+    background:transparent; border:1px solid var(--ink2); padding:12px 24px;
+    cursor:pointer; text-shadow:0 0 8px var(--glow); border-radius:4px;
   }
-  button:hover{background:rgba(120,200,255,.12); box-shadow:0 0 14px rgba(95,212,255,.4)}
+  button:hover{background:rgba(90,220,200,.12); box-shadow:0 0 16px rgba(63,230,207,.4)}
+
   #temperPop{
-    position:fixed; z-index:6; width:168px; padding:10px 12px;
-    background:rgba(7,22,39,.96); border:1px solid var(--line);
-    font-size:11px; letter-spacing:1px; pointer-events:none;
-    box-shadow:0 0 18px rgba(95,212,255,.25);
+    position:fixed; z-index:8; width:172px; padding:11px 13px;
+    background:rgba(6,35,29,.97); border:1px solid var(--line);
+    font-size:11px; letter-spacing:1px; pointer-events:none; border-radius:4px;
+    box-shadow:0 0 20px rgba(63,230,207,.3);
   }
   #temperPop[hidden]{display:none}
   .tRow{display:flex; align-items:center; gap:8px; margin:5px 0}
   .tRow span{width:24px}
   .tBar{flex:1; height:7px; border:1px solid var(--dim)}
-  .tFill{height:100%; width:0%; background:var(--ink); box-shadow:0 0 6px var(--glow); transition:width .7s}
-  .tVal{width:34px; text-align:right}
+  .tFill{height:100%; width:0%; background:var(--ink2); box-shadow:0 0 6px var(--glow); transition:width .7s}
+  .tVal{width:36px; text-align:right; font-variant-numeric:tabular-nums}
+
   #mdeBanner{
-    position:fixed; top:76px; left:50%; transform:translateX(-50%); z-index:6;
-    border:1px solid var(--ink); padding:12px 26px; letter-spacing:3px;
-    background:rgba(7,22,39,.9); text-shadow:0 0 10px var(--glow);
+    position:fixed; top:92px; left:50%; transform:translateX(-50%); z-index:8;
+    border:1px solid var(--ink2); padding:12px 28px; letter-spacing:3px; border-radius:4px;
+    background:rgba(6,35,29,.92); text-shadow:0 0 10px var(--glow);
     animation:blink 1s steps(2) infinite;
   }
   #mdeBanner[hidden]{display:none}
+
   #crt{position:fixed; inset:0; z-index:20; pointer-events:none;
     background:
       repeating-linear-gradient(0deg, rgba(0,0,0,.16) 0 1px, transparent 1px 3px),
-      radial-gradient(ellipse at center, transparent 55%, rgba(0,0,10,.55) 100%);
+      radial-gradient(ellipse at center, transparent 52%, rgba(0,4,3,.62) 100%);
     animation:flick 4.3s infinite;
   }
-  @keyframes flick{
-    0%,100%{opacity:.92} 42%{opacity:.97} 43%{opacity:.85} 44%{opacity:.96} 78%{opacity:.9}
-  }
+  @keyframes flick{0%,100%{opacity:.93} 42%{opacity:.98} 43%{opacity:.84} 44%{opacity:.97} 78%{opacity:.9}}
   #helpBox{max-width:560px; text-align:left; font-size:14px; line-height:2; letter-spacing:1px}
   #helpBox b{text-shadow:0 0 8px var(--glow)}
 </style>
 
+<div id="frame"></div>
+
 <div id="hdr">
-  <div class="logo">LUMON</div>
-  <div id="file">—</div>
-  <div id="hint">H: Yardım &nbsp;·&nbsp; S: Ses &nbsp;·&nbsp; <span id="sndState">SES AÇIK</span></div>
-  <div id="right">
-    <div id="barWrap"><div id="bar"></div></div>
+  <div id="left">
     <div id="pct">0%</div>
+    <div id="barWrap"><div id="bar"></div></div>
+  </div>
+  <div id="fileWrap"><div id="file">—</div></div>
+  <div id="logo">
+    <svg width="26" height="26" viewBox="0 0 26 26" fill="none" stroke="#a9f5e6" stroke-width="1.4">
+      <circle cx="13" cy="13" r="11"/>
+      <path d="M13 4a9 9 0 0 0 0 18 6.4 6.4 0 0 1 0-18z" fill="#a9f5e6" stroke="none"/>
+    </svg>
+    LUMON
   </div>
 </div>
 
 <canvas id="cv"></canvas>
+<div id="hint">H: YARDIM · S: SES · <span id="sndState">SES AÇIK</span></div>
 
 <div id="temperPop" hidden>
-  <div style="text-align:center;margin-bottom:4px" id="tpTitle">KUTU 01</div>
+  <div style="text-align:center;margin-bottom:5px" id="tpTitle">KUTU 01</div>
   <div class="tRow"><span>WO</span><div class="tBar"><div class="tFill" id="tf0"></div></div><div class="tVal" id="tv0"></div></div>
   <div class="tRow"><span>FC</span><div class="tBar"><div class="tFill" id="tf1"></div></div><div class="tVal" id="tv1"></div></div>
   <div class="tRow"><span>DR</span><div class="tBar"><div class="tFill" id="tf2"></div></div><div class="tVal" id="tv2"></div></div>
@@ -155,7 +180,8 @@
 /* ---------- sabitler ---------- */
 const FILES=["Cold Harbor","Siena","Tumwater","Dranesville","Allentown","Yakima",
   "Sunset Park","Moonbeam","Ocula","Minsk","Nanning","Kingsport","Le Mars","Culpepper"];
-const HDR=56, BINH=132, QUOTA=20, MAXACTIVE=3, BINCOUNT=5, NEED=QUOTA/BINCOUNT;
+const HDR=72, BINH=150, QUOTA=20, MAXACTIVE=3, BINCOUNT=5, NEED=QUOTA/BINCOUNT;
+const BASESZ=20, BULGE=0.38;               // ekran şişme (balıkgözü) gücü
 const $=id=>document.getElementById(id);
 const cv=$("cv"), ctx=cv.getContext("2d");
 const rnd=(a=1,b)=>b===undefined?Math.random()*a:a+Math.random()*(b-a);
@@ -163,15 +189,14 @@ const pick=a=>a[Math.floor(Math.random()*a.length)];
 
 /* ---------- durum ---------- */
 let W=0,H=0,DPR=1;
-let cols=0,rows=0,cellW=52,cellH=46,ox=0,oy=0;
+let cols=0,rows=0,cellW=54,cellH=48,ox=0,oy=0;
 let cells=[], clusters=[], bins=[], particles=[];
 let nextClusterId=1, captured=0, epoch=0;
 let fileName=pick(FILES);
 let mouse={x:-9999,y:-9999,down:false,x0:0,y0:0};
 let selFlash=null;
-let mode="boot";          // boot | work | mde | done
-let soundOn=true;
-let danceUntil=0;
+let mode="boot";                            // boot | work | mde | done
+let soundOn=true, danceUntil=0;
 
 /* ---------- ızgara ---------- */
 function resize(){
@@ -180,15 +205,13 @@ function resize(){
   cv.width=Math.round(W*DPR); cv.height=Math.round(H*DPR);
   cv.style.width=W+"px"; cv.style.height=H+"px";
   ctx.setTransform(DPR,0,0,DPR,0,0);
-  buildGrid();
-  layoutBins();
+  buildGrid(); layoutBins();
   const act=clusters.filter(c=>c.alive).length;
-  clusters=[];
-  for(let i=0;i<act;i++) spawnCluster();
+  clusters=[]; for(let i=0;i<act;i++) spawnCluster();
 }
 function buildGrid(){
-  const gridTop=16, gridBottom=H-BINH-8;
-  cols=Math.max(6,Math.floor((W-30)/cellW));
+  const gridTop=24, gridBottom=H-BINH-14;
+  cols=Math.max(6,Math.floor((W-40)/cellW));
   rows=Math.max(4,Math.floor((gridBottom-gridTop-10)/cellH));
   ox=(W-cols*cellW)/2+cellW/2;
   oy=gridTop+((gridBottom-gridTop)-rows*cellH)/2+cellH/2;
@@ -196,23 +219,30 @@ function buildGrid(){
   for(let r=0;r<rows;r++)for(let c=0;c<cols;c++){
     cells.push({
       digit:Math.floor(rnd(10)),
-      bx:ox+c*cellW+(rnd()-.5)*8,
-      by:oy+r*cellH+(rnd()-.5)*8,
-      col:c,row:r,
+      bx:ox+c*cellW+(rnd()-.5)*6, by:oy+r*cellH+(rnd()-.5)*6,
+      sx:0, sy:0, col:c, row:r,
       ph:rnd(6.283), spd:rnd(.35,.9),
       scary:false, cl:0, hidden:false
     });
   }
 }
 function layoutBins(){
-  const bw=Math.min(92,Math.floor((W-70)/BINCOUNT)-14), g=14;
-  const total=BINCOUNT*bw+(BINCOUNT-1)*g, startX=(W-total)/2, top=H-BINH+30;
-  const old=bins;
-  bins=[];
+  const bw=Math.min(110,Math.floor((W-90)/BINCOUNT)-16), g=18;
+  const total=BINCOUNT*bw+(BINCOUNT-1)*g, startX=(W-total)/2, top=H-BINH+46;
+  const old=bins; bins=[];
   for(let i=0;i<BINCOUNT;i++){
-    bins.push({x:startX+i*(bw+g), y:top, w:bw, h:54,
-      fill:old[i]?old[i].fill:0, pending:0, lid:0, lidT:0});
+    bins.push({x:startX+i*(bw+g), y:top, w:bw, h:58,
+      fill:old[i]?old[i].fill:0, pending:0, flash:0});
   }
+}
+
+/* ---------- balıkgözü (CRT şişme) dönüşümü ---------- */
+function distort(px,py){
+  const cx=W/2, cy=(H-BINH)/2, hx=W/2, hy=(H-BINH)/2;
+  const nx=(px-cx)/hx, ny=(py-cy)/hy;
+  let r2=nx*nx+ny*ny; if(r2>1.7)r2=1.7;
+  const s=1+BULGE*(1-1.1*r2);              // merkez büyür, kenar küçülür
+  return {x:cx+(px-cx)*s, y:cy+(py-cy)*s, s};
 }
 
 /* ---------- kümeler ---------- */
@@ -220,16 +250,12 @@ function spawnCluster(){
   for(let attempt=0;attempt<80;attempt++){
     const cc=Math.floor(rnd(2,cols-2)), cr=Math.floor(rnd(1,rows-1));
     const rx=rnd(1.2,2.4), ry=rnd(1.0,1.8);
-    const members=[];
-    let blocked=false;
+    const members=[]; let blocked=false;
     for(let i=0;i<cells.length;i++){
       const cell=cells[i];
-      const dc=(cell.col-cc)/rx, dr=(cell.row-cr)/ry;
-      const d2=dc*dc+dr*dr;
-      if(d2<=1){
-        if(cell.scary||cell.hidden){blocked=true;break;}
-        members.push(i);
-      }else if(d2<=3.2 && cell.scary){blocked=true;break;}
+      const dc=(cell.col-cc)/rx, dr=(cell.row-cr)/ry, d2=dc*dc+dr*dr;
+      if(d2<=1){ if(cell.scary||cell.hidden){blocked=true;break;} members.push(i); }
+      else if(d2<=3.2 && cell.scary){blocked=true;break;}
     }
     if(blocked||members.length<6||members.length>18) continue;
     const id=nextClusterId++;
@@ -248,24 +274,23 @@ function scheduleSpawn(delay){
   },delay);
 }
 
-/* ---------- seçim ve yakalama ---------- */
+/* ---------- seçim ve yakalama (ekranda görünen konuma göre) ---------- */
 function tryCapture(x0,y0,x1,y1){
-  const rx0=Math.min(x0,x1)-8, ry0=Math.min(y0,y1)-8;
-  const rx1=Math.max(x0,x1)+8, ry1=Math.max(y0,y1)+8;
-  if((rx1-rx0)*(ry1-ry0) > .45*W*(H-BINH)) return fail();
+  const rx0=Math.min(x0,x1)-10, ry0=Math.min(y0,y1)-10;
+  const rx1=Math.max(x0,x1)+10, ry1=Math.max(y0,y1)+10;
+  if((rx1-rx0)*(ry1-ry0) > .5*W*(H-BINH)) return fail();
   let best=null,bestRatio=0;
   for(const cl of clusters){
     if(!cl.alive) continue;
     let inside=0;
     for(const i of cl.members){
       const c=cells[i];
-      if(c.bx>=rx0&&c.bx<=rx1&&c.by>=ry0&&c.by<=ry1) inside++;
+      if(c.sx>=rx0&&c.sx<=rx1&&c.sy>=ry0&&c.sy<=ry1) inside++;
     }
     const ratio=inside/cl.members.length;
     if(ratio>bestRatio){bestRatio=ratio;best=cl;}
   }
-  if(best&&bestRatio>=.55) capture(best);
-  else fail();
+  if(best&&bestRatio>=.55) capture(best); else fail();
   function fail(){
     selFlash={x0:Math.min(x0,x1),y0:Math.min(y0,y1),
               x1:Math.max(x0,x1),y1:Math.max(y0,y1),until:performance.now()+450};
@@ -277,19 +302,16 @@ function capture(cl){
   let bin=bins[0];
   for(const b of bins) if(b.fill+b.pending<bin.fill+bin.pending) bin=b;
   const binIdx=bins.indexOf(bin);
-  bin.pending++; bin.lidT=1;
-  const now=performance.now();
-  let maxEnd=0;
+  bin.pending++; bin.flash=1;
+  const now=performance.now(); let maxEnd=0;
   cl.members.forEach((i,k)=>{
     const c=cells[i];
-    const start=now+k*26, dur=620+rnd(120);
+    const start=now+k*26, dur=640+rnd(120);
     maxEnd=Math.max(maxEnd,start+dur);
     particles.push({
-      digit:c.digit, x0:c.bx, y0:c.by,
-      cx:(c.bx+bin.x+bin.w/2)/2+(rnd()-.5)*120,
-      cy:Math.min(c.by,bin.y)-rnd(40,120),
-      tx:bin.x+bin.w/2, ty:bin.y+4,
-      start,dur
+      digit:c.digit, x0:c.sx, y0:c.sy,
+      cx:(c.sx+bin.x+bin.w/2)/2+(rnd()-.5)*130, cy:Math.min(c.sy,bin.y)-rnd(50,130),
+      tx:bin.x+bin.w/2, ty:bin.y+bin.h*.5, start,dur
     });
     c.hidden=true; c.scary=false; c.cl=0;
   });
@@ -297,11 +319,10 @@ function capture(cl){
   const e=epoch;
   setTimeout(()=>{
     if(e!==epoch) return;
-    bin.pending--; bin.fill++; bin.lidT=0;
+    bin.pending--; bin.fill++; bin.flash=1;
     for(const i of cl.members){cells[i].hidden=false;cells[i].digit=Math.floor(rnd(10));}
     ding(); showTempers(binIdx); updateHUD();
-    const total=bins.reduce((s,b)=>s+b.fill,0);
-    if(total>=QUOTA) finish();
+    if(bins.reduce((s,b)=>s+b.fill,0)>=QUOTA) finish();
   },maxEnd-now+120);
   const active=clusters.filter(c=>c.alive).length;
   if(captured+active<QUOTA) scheduleSpawn(rnd(800,1700));
@@ -309,22 +330,18 @@ function capture(cl){
 
 /* ---------- HUD ---------- */
 function updateHUD(){
-  const total=bins.reduce((s,b)=>s+b.fill,0);
-  const p=Math.round(total/QUOTA*100);
-  $("pct").textContent=p+"%";
-  $("bar").style.width=p+"%";
+  const total=bins.reduce((s,b)=>s+b.fill,0), p=Math.round(total/QUOTA*100);
+  $("pct").textContent=p+"%"; $("bar").style.width=p+"%";
   $("file").textContent=fileName;
 }
 function showTempers(binIdx){
   const bin=bins[binIdx], pop=$("temperPop");
   const w=[rnd(.5,1),rnd(.5,1),rnd(.5,1),rnd(.5,1)], sum=w.reduce((a,b)=>a+b,0);
-  const vals=w.map(v=>Math.round(v/sum*100));
-  vals[0]+=100-vals.reduce((a,b)=>a+b,0);
+  const vals=w.map(v=>Math.round(v/sum*100)); vals[0]+=100-vals.reduce((a,b)=>a+b,0);
   $("tpTitle").textContent="KUTU 0"+(binIdx+1);
   pop.hidden=false;
-  const px=Math.max(8,Math.min(W-176,bin.x+bin.w/2-84));
-  pop.style.left=px+"px";
-  pop.style.top=(HDR+bin.y-118)+"px";
+  pop.style.left=Math.max(8,Math.min(W-180,bin.x+bin.w/2-86))+"px";
+  pop.style.top=(HDR+bin.y-128)+"px";
   for(let i=0;i<4;i++){$("tf"+i).style.width="0%";$("tv"+i).textContent="";}
   requestAnimationFrame(()=>requestAnimationFrame(()=>{
     for(let i=0;i<4;i++){$("tf"+i).style.width=vals[i]+"%";$("tv"+i).textContent="%"+vals[i];}
@@ -335,35 +352,26 @@ function showTempers(binIdx){
 
 /* ---------- bitiş / yeni dosya / MDE ---------- */
 function finish(){
-  mode="done";
-  const e=epoch;
+  mode="done"; const e=epoch;
   setTimeout(()=>{
     if(e!==epoch) return;
     $("doneFile").textContent=fileName.toUpperCase();
-    $("done").hidden=false;
-    fanfare();
+    $("done").hidden=false; fanfare();
   },700);
 }
 function newFile(){
-  epoch++;
-  fileName=pick(FILES);
+  epoch++; fileName=pick(FILES);
   captured=0; clusters=[]; particles=[]; selFlash=null;
   buildGrid(); layoutBins();
-  for(const b of bins){b.fill=0;b.pending=0;b.lid=0;b.lidT=0;}
+  for(const b of bins){b.fill=0;b.pending=0;b.flash=0;}
   for(let i=0;i<MAXACTIVE;i++) spawnCluster();
-  $("done").hidden=true;
-  mode="work"; updateHUD();
+  $("done").hidden=true; mode="work"; updateHUD();
 }
 function startMDE(){
   $("done").hidden=true; $("mdeBanner").hidden=false;
-  mode="mde"; danceUntil=performance.now()/1000+14;
-  playMDE(14);
+  mode="mde"; danceUntil=performance.now()/1000+14; playMDE(14);
   const e=epoch;
-  setTimeout(()=>{
-    if(e!==epoch) return;
-    $("mdeBanner").hidden=true;
-    mode="done"; $("done").hidden=false;
-  },14200);
+  setTimeout(()=>{ if(e!==epoch) return; $("mdeBanner").hidden=true; mode="done"; $("done").hidden=false; },14200);
 }
 
 /* ---------- ses ---------- */
@@ -374,30 +382,23 @@ function ensureAC(){
 }
 function tone(f,at,dur,type,gain){
   if(!soundOn||!ac) return;
-  const t0=ac.currentTime+at;
-  const o=ac.createOscillator(), g=ac.createGain();
+  const t0=ac.currentTime+at, o=ac.createOscillator(), g=ac.createGain();
   o.type=type||"square"; o.frequency.value=f;
-  g.gain.setValueAtTime(0,t0);
-  g.gain.linearRampToValueAtTime(gain||.04,t0+.012);
+  g.gain.setValueAtTime(0,t0); g.gain.linearRampToValueAtTime(gain||.04,t0+.012);
   g.gain.exponentialRampToValueAtTime(.0001,t0+dur);
-  o.connect(g); g.connect(ac.destination);
-  o.start(t0); o.stop(t0+dur+.05);
+  o.connect(g); g.connect(ac.destination); o.start(t0); o.stop(t0+dur+.05);
 }
 const chirp=()=>{ensureAC();tone(620,0,.07,"square",.03);tone(830,.06,.08,"square",.03);};
 const ding =()=>{ensureAC();tone(990,0,.12,"sine",.05);tone(1320,.09,.16,"sine",.04);};
 const buzz =()=>{ensureAC();tone(130,0,.13,"sawtooth",.03);};
-function fanfare(){
-  ensureAC();
-  [523,659,784,1047].forEach((f,i)=>tone(f,i*.13,.22,"triangle",.06));
-}
+function fanfare(){ensureAC();[523,659,784,1047].forEach((f,i)=>tone(f,i*.13,.22,"triangle",.06));}
 const mf=m=>440*Math.pow(2,(m-69)/12);
 function playMDE(dur){
   ensureAC(); if(!ac) return;
   const lead=[62,65,69,72,74,72,69,65, 63,66,70,73,75,73,70,66,
               62,65,69,72,74,77,74,72, 70,69,65,62,60,62,65,69];
   const bass=[38,45,41,43, 39,46,42,44, 38,45,50,43, 39,43,46,38];
-  const swing=[.23,.13];
-  let t=0,i=0;
+  const swing=[.23,.13]; let t=0,i=0;
   while(t<dur){
     tone(mf(lead[i%lead.length]),t,.16,"square",.035);
     if(i%2===0) tone(mf(bass[(i/2)%bass.length]),t,.3,"triangle",.05);
@@ -405,35 +406,27 @@ function playMDE(dur){
   }
 }
 
-/* ---------- giriş olayları ---------- */
+/* ---------- giriş ---------- */
 cv.addEventListener("pointerdown",e=>{
   if(mode!=="work") return;
   cv.setPointerCapture(e.pointerId);
-  mouse.down=true;
-  mouse.x0=mouse.x=e.clientX; mouse.y0=mouse.y=e.clientY-HDR;
+  mouse.down=true; mouse.x0=mouse.x=e.clientX; mouse.y0=mouse.y=e.clientY-HDR;
 });
-cv.addEventListener("pointermove",e=>{
-  mouse.x=e.clientX; mouse.y=e.clientY-HDR;
-});
+cv.addEventListener("pointermove",e=>{ mouse.x=e.clientX; mouse.y=e.clientY-HDR; });
 cv.addEventListener("pointerup",e=>{
-  if(!mouse.down) return;
-  mouse.down=false;
+  if(!mouse.down) return; mouse.down=false;
   const dx=Math.abs(mouse.x-mouse.x0), dy=Math.abs(mouse.y-mouse.y0);
   if(dx>14&&dy>14) tryCapture(mouse.x0,mouse.y0,mouse.x,mouse.y);
 });
 cv.addEventListener("pointerleave",()=>{if(!mouse.down){mouse.x=-9999;mouse.y=-9999;}});
 window.addEventListener("keydown",e=>{
   const k=e.key.toLowerCase();
-  if(k==="s"){
-    soundOn=!soundOn;
-    $("sndState").textContent=soundOn?"SES AÇIK":"SES KAPALI";
-  }
+  if(k==="s"){soundOn=!soundOn;$("sndState").textContent=soundOn?"SES AÇIK":"SES KAPALI";}
   if(k==="h"&&mode!=="boot") $("help").hidden=!$("help").hidden;
   if(k==="escape") $("help").hidden=true;
 });
 $("helpClose").onclick=()=>{$("help").hidden=true;};
-$("btnNew").onclick=newFile;
-$("btnMDE").onclick=startMDE;
+$("btnNew").onclick=newFile; $("btnMDE").onclick=startMDE;
 window.addEventListener("resize",resize);
 
 /* ---------- açılış ---------- */
@@ -453,29 +446,16 @@ kutulara sevk edilir.
 Dosya %100'e ulaşınca çeyrek sonu ödülünü
 kazanırsın. Sayılara fazla uzun bakma.`;
 function typeBoot(){
-  const el=$("bootTxt");
-  let i=0;
+  const el=$("bootTxt"); let i=0;
   const iv=setInterval(()=>{
-    i+=2+Math.floor(rnd(3));
-    el.textContent=BOOTLINES.slice(0,i);
-    if(i>=BOOTLINES.length){
-      el.textContent=BOOTLINES;
-      clearInterval(iv);
-      $("bootGo").hidden=false;
-    }
+    i+=2+Math.floor(rnd(3)); el.textContent=BOOTLINES.slice(0,i);
+    if(i>=BOOTLINES.length){el.textContent=BOOTLINES;clearInterval(iv);$("bootGo").hidden=false;}
   },16);
 }
 $("boot").addEventListener("click",()=>{
-  if($("bootGo").hidden){
-    $("bootTxt").textContent=BOOTLINES;
-    $("bootGo").hidden=false;
-    return;
-  }
-  ensureAC();
-  $("boot").hidden=true;
-  mode="work";
-  for(let i=0;i<MAXACTIVE;i++) spawnCluster();
-  updateHUD();
+  if($("bootGo").hidden){$("bootTxt").textContent=BOOTLINES;$("bootGo").hidden=false;return;}
+  ensureAC(); $("boot").hidden=true; mode="work";
+  for(let i=0;i<MAXACTIVE;i++) spawnCluster(); updateHUD();
 });
 
 /* ---------- çizim ---------- */
@@ -483,120 +463,108 @@ function smooth(x){return x<=0?0:x>=1?1:x*x*(3-2*x);}
 function draw(nowMs){
   const t=nowMs/1000;
   ctx.clearRect(0,0,W,H);
-  const grad=ctx.createLinearGradient(0,0,0,H);
-  grad.addColorStop(0,"#081a2e"); grad.addColorStop(1,"#050e1a");
+  const grad=ctx.createRadialGradient(W/2,(H-BINH)/2,60,W/2,(H-BINH)/2,Math.max(W,H)*.7);
+  grad.addColorStop(0,"#0a2620"); grad.addColorStop(1,"#040f0c");
   ctx.fillStyle=grad; ctx.fillRect(0,0,W,H);
 
   const dancing=t<danceUntil;
   ctx.textAlign="center"; ctx.textBaseline="middle";
 
   for(const c of cells){
-    if(c.hidden) continue;
+    // taban salınımı
     let dx,dy,pulse=1;
     if(dancing){
-      dx=Math.sin(t*6+c.ph*3)*7; dy=Math.cos(t*5.2+c.ph*2)*7;
-      pulse=1+.25*Math.sin(t*8+c.ph);
+      dx=Math.sin(t*6+c.ph*3)*8; dy=Math.cos(t*5.2+c.ph*2)*8; pulse=1+.25*Math.sin(t*8+c.ph);
     }else if(c.scary){
-      dx=Math.sin(t*7+c.ph)*2.3+Math.sin(t*13.7+c.ph*2)*1.4;
-      dy=Math.cos(t*8.3+c.ph)*2.3+Math.cos(t*11.9+c.ph*3)*1.4;
-      pulse=1+.12*Math.sin(t*9+c.ph);
+      dx=Math.sin(t*7+c.ph)*2.4+Math.sin(t*13.7+c.ph*2)*1.5;
+      dy=Math.cos(t*8.3+c.ph)*2.4+Math.cos(t*11.9+c.ph*3)*1.5;
+      pulse=1+.13*Math.sin(t*9+c.ph);
     }else{
-      dx=Math.sin(t*c.spd+c.ph)*1.2;
-      dy=Math.cos(t*c.spd*.8+c.ph)*1.2;
+      dx=Math.sin(t*c.spd+c.ph)*1.3; dy=Math.cos(t*c.spd*.8+c.ph)*1.3;
     }
-    const mx=c.bx-mouse.x, my=c.by-mouse.y;
-    const d=Math.sqrt(mx*mx+my*my);
-    const mag=1+1.5*smooth(1-d/120);
-    const sz=19*mag*pulse;
+    // balıkgözü dönüşümü → ekran konumu
+    const d=distort(c.bx+dx,c.by+dy);
+    c.sx=d.x; c.sy=d.y;
+    if(c.hidden) continue;
+    // imleç merceği (ek büyütme)
+    const mx=c.sx-mouse.x, my=c.sy-mouse.y, md=Math.sqrt(mx*mx+my*my);
+    const lens=1+1.7*smooth(1-md/140);
+    const mag=d.s*lens*pulse, sz=BASESZ*mag;
     ctx.font=sz+'px "Courier New",monospace';
-    ctx.shadowColor="#5fd4ff";
-    ctx.shadowBlur=6+8*(mag-1)+(c.scary?4:0);
-    ctx.fillStyle=mag>1.6?"#eaf7ff":"#bfe6ff";
-    ctx.fillText(c.digit,c.bx+dx,c.by+dy);
+    ctx.shadowColor="#3fe6cf";
+    ctx.shadowBlur=5+9*(lens-1)+6*(d.s-1)+(c.scary?4:0);
+    ctx.fillStyle=lens>1.5?"#f0fffb":(c.scary?"#c9fff2":"#9fe9da");
+    ctx.fillText(c.digit,c.sx,c.sy);
   }
   ctx.shadowBlur=0;
 
   // kutu bölgesi ayırıcı
-  ctx.strokeStyle="rgba(120,200,255,.35)";
-  ctx.lineWidth=1;
-  ctx.beginPath(); ctx.moveTo(14,H-BINH); ctx.lineTo(W-14,H-BINH); ctx.stroke();
+  ctx.strokeStyle="rgba(90,220,200,.30)"; ctx.lineWidth=1;
+  ctx.beginPath(); ctx.moveTo(20,H-BINH); ctx.lineTo(W-20,H-BINH); ctx.stroke();
 
-  // kutular
+  // kutular — perspektifli tel-kafes sandık
   for(let i=0;i<bins.length;i++){
-    const b=bins[i];
-    b.lid+=(b.lidT-b.lid)*.12;
-    ctx.strokeStyle="#bfe6ff";
-    ctx.shadowColor="#5fd4ff"; ctx.shadowBlur=8;
-    ctx.lineWidth=1.6;
-    ctx.strokeRect(b.x,b.y,b.w,b.h);
-    // kapak kanatları
-    const half=b.w/2, ang=b.lid*1.15;
+    const b=bins[i]; b.flash*=.9;
+    const x=b.x,y=b.y,w=b.w,h=b.h, dep=w*.26;
+    const bright=.7+.3*Math.min(1,b.flash*2);
+    ctx.strokeStyle=`rgba(169,245,230,${bright})`;
+    ctx.shadowColor="#3fe6cf"; ctx.shadowBlur=6+18*b.flash; ctx.lineWidth=1.6;
+    // ön yüz
+    ctx.strokeRect(x,y,w,h);
+    // üst açıklık (arkaya kaçan trapez)
     ctx.beginPath();
-    ctx.moveTo(b.x,b.y);
-    ctx.lineTo(b.x+half*Math.cos(ang),b.y-half*Math.sin(ang));
-    ctx.moveTo(b.x+b.w,b.y);
-    ctx.lineTo(b.x+b.w-half*Math.cos(ang),b.y-half*Math.sin(ang));
+    ctx.moveTo(x,y);           ctx.lineTo(x+dep,y-dep);
+    ctx.lineTo(x+w-dep,y-dep); ctx.lineTo(x+w,y);
+    ctx.moveTo(x+dep,y-dep);   ctx.lineTo(x+dep,y-dep);
     ctx.stroke();
+    // arka üst kenar
+    ctx.beginPath(); ctx.moveTo(x+dep,y-dep); ctx.lineTo(x+w-dep,y-dep); ctx.stroke();
+    // doluluk
+    const fr=Math.min(1,b.fill/NEED);
+    if(fr>0){
+      ctx.fillStyle="rgba(63,230,207,.18)";
+      ctx.fillRect(x+2,y+h-(h-4)*fr,w-4,(h-4)*fr);
+    }
     ctx.shadowBlur=0;
-    ctx.font='15px "Courier New",monospace';
-    ctx.fillStyle="#bfe6ff";
-    ctx.textAlign="center";
-    ctx.fillText("0"+(i+1),b.x+b.w/2,b.y+b.h/2-6);
-    const p=Math.round(b.fill/NEED*100);
-    ctx.font='12px "Courier New",monospace';
-    ctx.fillStyle="#7fb6df";
-    ctx.fillText("%"+p,b.x+b.w/2,b.y+b.h/2+14);
-    // doluluk çizgisi
-    ctx.fillStyle="rgba(191,230,255,.35)";
-    ctx.fillRect(b.x+3,b.y+b.h-6,(b.w-6)*Math.min(1,b.fill/NEED),3);
+    // etiket
+    ctx.fillStyle="#a9f5e6"; ctx.font='16px "Courier New",monospace';
+    ctx.fillText("0"+(i+1),x+w/2,y+h/2-6);
+    ctx.fillStyle="#6fe0cd"; ctx.font='12px "Courier New",monospace';
+    ctx.fillText("%"+Math.round(fr*100),x+w/2,y+h/2+13);
   }
 
   // uçan sayılar
   for(let i=particles.length-1;i>=0;i--){
-    const p=particles[i];
-    let k=(nowMs-p.start)/p.dur;
+    const p=particles[i]; let k=(nowMs-p.start)/p.dur;
     if(k>=1){particles.splice(i,1);continue;}
-    if(k<0) k=0;
-    const e=k*k*(3-2*k);
-    const u=1-e;
-    const x=u*u*p.x0+2*u*e*p.cx+e*e*p.tx;
-    const y=u*u*p.y0+2*u*e*p.cy+e*e*p.ty;
-    ctx.font=(19*(1-.55*e))+'px "Courier New",monospace';
+    if(k<0)k=0;
+    const e=k*k*(3-2*k), u=1-e;
+    const x=u*u*p.x0+2*u*e*p.cx+e*e*p.tx, y=u*u*p.y0+2*u*e*p.cy+e*e*p.ty;
+    ctx.font=(BASESZ*(1-.55*e))+'px "Courier New",monospace';
     ctx.globalAlpha=k>.85?(1-k)/.15:1;
-    ctx.shadowColor="#5fd4ff"; ctx.shadowBlur=10;
-    ctx.fillStyle="#eaf7ff";
-    ctx.fillText(p.digit,x,y);
-    ctx.globalAlpha=1; ctx.shadowBlur=0;
+    ctx.shadowColor="#3fe6cf"; ctx.shadowBlur=10; ctx.fillStyle="#f0fffb";
+    ctx.fillText(p.digit,x,y); ctx.globalAlpha=1; ctx.shadowBlur=0;
   }
 
   // seçim kutusu
   if(mouse.down&&mode==="work"){
     const x=Math.min(mouse.x0,mouse.x), y=Math.min(mouse.y0,mouse.y);
     const w=Math.abs(mouse.x-mouse.x0), h=Math.abs(mouse.y-mouse.y0);
-    ctx.fillStyle="rgba(95,212,255,.08)";
-    ctx.fillRect(x,y,w,h);
-    ctx.strokeStyle="rgba(191,230,255,.9)";
-    ctx.setLineDash([6,4]);
-    ctx.strokeRect(x,y,w,h);
-    ctx.setLineDash([]);
+    ctx.fillStyle="rgba(63,230,207,.09)"; ctx.fillRect(x,y,w,h);
+    ctx.strokeStyle="rgba(169,245,230,.9)"; ctx.setLineDash([6,4]);
+    ctx.strokeRect(x,y,w,h); ctx.setLineDash([]);
   }
   if(selFlash){
     const remain=(selFlash.until-nowMs)/450;
     if(remain<=0) selFlash=null;
-    else{
-      ctx.strokeStyle=`rgba(255,110,110,${.8*remain})`;
-      ctx.strokeRect(selFlash.x0,selFlash.y0,
-        selFlash.x1-selFlash.x0,selFlash.y1-selFlash.y0);
-    }
+    else{ ctx.strokeStyle=`rgba(255,110,110,${.8*remain})`;
+      ctx.strokeRect(selFlash.x0,selFlash.y0,selFlash.x1-selFlash.x0,selFlash.y1-selFlash.y0);}
   }
   requestAnimationFrame(draw);
 }
 
 /* ---------- başlat ---------- */
-resize();
-updateHUD();
-typeBoot();
-requestAnimationFrame(draw);
+resize(); updateHUD(); typeBoot(); requestAnimationFrame(draw);
 </script>
 </body>
 </html>
